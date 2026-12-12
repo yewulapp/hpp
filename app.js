@@ -134,7 +134,7 @@ function toast(msg, err) {
 }
 function sheet(html) {
   const root = document.getElementById('sheet-root');
-  root.innerHTML = `<div class="bd" data-act="sheetbd"><div class="sheet" role="dialog"><div class="grab"></div>${html}</div></div>`;
+  root.innerHTML = `<div class="sbd" data-act="sheetbd"><div class="sheet" role="dialog"><div class="grab"></div>${html}</div></div>`;
 }
 function closeSheet() { document.getElementById('sheet-root').innerHTML = ''; }
 function confirmBox(title, text, okLabel, danger) {
@@ -201,12 +201,24 @@ function deltaBadge(r) {
   return `<span class="badge same">${ic('equal')} Tidak Berubah</span>`;
 }
 const catChip = c => `<span class="cat">${ic(CATICON[c] || 'cup')} ${esc(CATLABEL[c] || c)}</span>`;
+const infoBtn = () => `<button type="button" class="info-btn" data-act="fcinfo" aria-label="Apa itu food cost?">${ic('info')}</button>`;
+ACT.fcinfo = () => sheet(`<h3>Apa itu Food Cost?</h3>
+  <p style="margin-bottom:10px"><b>Food cost</b> = HPP ÷ harga jual × 100%. Artinya: dari setiap Rp100 yang dibayar pelanggan, berapa rupiah yang habis untuk bahan.</p>
+  <p style="margin-bottom:10px"><b>Target food cost</b> adalah batas persen yang kamu inginkan. Aplikasi memakainya untuk menyarankan harga jual:<br><b>harga jual = HPP ÷ target</b></p>
+  <div class="calcbox"><div class="bd">Contoh: HPP Rp8.175, target 30%<br>8.175 ÷ 0,30 = <b>Rp27.250</b> (sekitar 3,3× HPP)</div></div>
+  <table class="tbl" style="margin-bottom:12px"><thead><tr><th>Target food cost</th><th>Harga jual kira-kira</th></tr></thead><tbody>
+  <tr><td>50%</td><td>2× HPP</td></tr><tr><td>40%</td><td>2,5× HPP</td></tr><tr><td>33%</td><td>3× HPP</td></tr><tr><td>30%</td><td>3,3× HPP</td></tr><tr><td>25%</td><td>4× HPP</td></tr></tbody></table>
+  <p style="margin-bottom:10px"><b>Rumus "harga jual 2× HPP"</b> sama dengan food cost 50%. Bahan memang tertutup, tapi sisa 50% harus menutup gaji, sewa, listrik, gas, biaya aplikasi, dan promo. Karena itu banyak usaha memakai 3× HPP atau lebih.</p>
+  <p style="margin-bottom:10px">Patokan umum: makanan sekitar 30–35%, minuman sekitar 20–30%. Ini hanya panduan, sesuaikan dengan biaya usahamu.</p>
+  <p class="sub" style="margin-bottom:14px">Angka food cost berwarna merah berarti lebih tinggi dari target.</p>
+  <button class="btn primary block" data-act="close">Mengerti</button>`);
 const detailsOf = id => S.details.filter(d => d.recipe_id === id).sort((a, b) => a.sort_order - b.sort_order);
 
 /* ============ router ============ */
 const SOFT = ['dashboard', 'produk', 'resep', 'laporan'];
 function route() {
   closeSheet();
+  if (location.hash.replace(/^#\/?/, '').split('/')[0] === 'cepat') return viewQuick();
   if (!S.token || !S.user) return viewLogin();
   const h = location.hash.replace(/^#\/?/, '');
   const [r, a, b] = (h || 'dashboard').split('/');
@@ -240,6 +252,9 @@ function viewLogin() {
     <label>Password<div class="pw"><input name="password" type="password" autocomplete="current-password" required><button type="button" class="eye" data-act="togglepw" aria-label="Tampilkan password">${ic('eye')}</button></div></label>
     <div class="alert" id="lerr" style="display:none"></div>
     <button class="btn primary block" type="submit">Masuk</button></form>
+    <div class="or"><span>atau</span></div>
+    <a class="btn block" href="#/cepat">${ic('calc')} Kalkulator HPP Cepat</a>
+    <p class="sub" style="text-align:center;font-size:12px;margin-top:6px">Tanpa login · tidak menyimpan data</p>
     <p class="hint">${ic('lock')}<span>Perangkat ini akan diingat setelah login, jadi kamu tidak perlu masuk berulang kali.</span></p></div></div>`;
 }
 FORM.login = async f => {
@@ -465,11 +480,12 @@ function viewKalkulator(id) {
       <div class="kv"><span>Total HPP / Porsi</span><b id="s-tot" style="color:var(--p700)">Rp0</b></div>
       <div class="kv"><span>Harga Jual</span><b id="s-price">Rp0</b></div>
       <div class="fc" id="s-fc"><span>Food Cost</span><b>–</b></div></div>
-      <div class="rr"><div class="t">${ic('target')} Target Food Cost</div><div class="inl"><input data-in="ct" type="number" step="any" min="1" max="100" inputmode="decimal" value="${esc(calc.target)}"><span>%</span></div>
+      <div class="rr"><div class="t">${ic('target')} Target Food Cost${infoBtn()}</div><div class="inl"><input data-in="ct" type="number" step="any" min="1" max="100" inputmode="decimal" value="${esc(calc.target)}"><span>%</span></div>
       <div class="sub" style="font-weight:600;margin:4px 0">Saran Harga Jual</div><div class="suggest" id="s-sug">Rp0</div></div></div></div>
     <div class="btns"><button class="btn" data-act="creset">${ic('refresh')} Reset</button><button class="btn" data-act="ccopy">${ic('copy')} Salin</button>
-      <button class="btn primary" data-act="csave">${ic('save')} Simpan Resep</button></div>`,
-    { title: calc.id ? 'Edit Resep' : 'Kalkulator HPP', back: true, nav: false, noUser: true });
+      <button class="btn primary" data-act="csave">${ic('save')} Simpan Resep</button></div>
+    ${calc.id ? '' : `<a class="btn block" style="margin-top:10px" href="#/cepat">${ic('refresh')} Kalkulator cepat (tanpa simpan, tanpa produk)</a>`}`,
+    { title: calc.id ? 'Edit Resep' : 'Kalkulator HPP', back: true, active: calc.id ? 'resep' : 'kalkulator', noUser: true });
   updateCalc();
 }
 function updateCalc() {
@@ -478,7 +494,7 @@ function updateCalc() {
   $('#s-tot').textContent = rp(t.total); $('#s-price').textContent = rp(t.price); $('#s-sug').textContent = rp(t.sug);
   const fc = $('#s-fc');
   fc.className = 'fc' + (t.fc == null ? ' none' : t.fc > t.target ? ' over' : '');
-  fc.innerHTML = `<span>Food Cost</span><b>${t.fc == null ? '–' : nf1.format(t.fc) + ' %'}</b>`;
+  fc.innerHTML = `<span>Food Cost${infoBtn()}</span><b>${t.fc == null ? '–' : nf1.format(t.fc) + ' %'}</b>`;
 }
 IN.cn = t => { calc.name = t.value; };
 IN.cp = t => { calc.price = t.value; updateCalc(); };
@@ -531,6 +547,98 @@ ACT.csave = async t => {
       calc = null; await refresh(); toast('Resep disimpan'); location.replace('#/resep/' + d.recipe.recipe_id); route();
     } catch (e) { errorBox('Resep belum bisa disimpan', e.message); }
   });
+};
+
+/* ============ kalkulator cepat (tanpa login, tidak disimpan) ============ */
+let quick = null;
+const newQuickItem = () => ({ n: '', bq: '', bu: '', bp: '', uq: '', uu: 'base' });
+function newQuick() { return { name: '', price: '', extra: '', target: +S.settings.default_target_food_cost_pct || 30, items: [newQuickItem()] }; }
+function usedOpts(bu) {
+  return bu === 'KG' ? [['base', 'GR'], ['big', 'KG']] : bu === 'LITER' ? [['base', 'ML'], ['big', 'Liter']] : bu === 'PCS' ? [['base', 'PCS']] : [['base', '–']];
+}
+const usedOptsHtml = it => usedOpts(it.bu).map(([v, l]) => `<option value="${v}" ${it.uu === v ? 'selected' : ''}>${l}</option>`).join('');
+function quickCalc() {
+  let sum = 0;
+  const rows = quick.items.map(it => {
+    const up = unitPrice(it.bq, it.bu, it.bp), used = num(it.uq);
+    const mult = it.uu === 'big' && (it.bu === 'KG' || it.bu === 'LITER') ? 1000 : 1;
+    const cost = up != null && used > 0 ? round2(used * mult * up) : 0;
+    sum += cost; return { up, cost, base: it.bu ? USEUNIT[it.bu] : '' };
+  });
+  const extra = num(quick.extra) || 0, total = round2(sum + extra), price = num(quick.price) || 0, target = num(quick.target) || 0;
+  return { rows, total, price, target, fc: price > 0 ? round2(total / price * 100) : null, sug: target > 0 ? suggest(total, target) : 0 };
+}
+function quickItemHtml(it, i) {
+  const f = (k, ph, extra = '') => `<input data-in="qf" data-f="${k}" data-i="${i}" type="number" step="any" min="0" inputmode="decimal" placeholder="${ph}" value="${esc(it[k])}" ${extra}>`;
+  return `<div class="brow" data-i="${i}"><div class="top2"><input data-in="qf" data-f="n" data-i="${i}" placeholder="Nama bahan (contoh: Beras)" value="${esc(it.n)}" aria-label="Nama bahan">
+    <button class="ibtn danger" data-act="qdel" data-i="${i}" aria-label="Hapus bahan">${ic('trash')}</button></div>
+    <div class="qlbl">Dibeli</div>
+    <div class="g3">${f('bq', 'Jumlah (25)')}<select data-in="qf" data-f="bu" data-i="${i}" aria-label="Satuan beli"><option value="">Satuan</option>${['KG', 'LITER', 'PCS'].map(u => `<option value="${u}" ${it.bu === u ? 'selected' : ''}>${UNITLABEL[u]}</option>`).join('')}</select>${f('bp', 'Harga total (200000)')}</div>
+    <div class="qlbl">Dipakai</div>
+    <div class="inl">${f('uq', 'Jumlah dipakai (500)')}<select id="qu${i}" data-in="qf" data-f="uu" data-i="${i}" data-bu="${esc(it.bu)}" aria-label="Satuan pakai">${usedOptsHtml(it)}</select></div>
+    <small class="bu" id="qb${i}"></small></div>`;
+}
+function viewQuick() {
+  if (!quick) quick = newQuick();
+  const logged = !!(S.token && S.user);
+  shell(`<div class="card"><div class="row2" style="grid-template-columns:1.5fr 1fr">
+      <label>Nama menu <small>(opsional)</small><input data-in="qtop" data-f="name" placeholder="Contoh: Nasi Goreng" value="${esc(quick.name)}"></label>
+      <label>Harga Jual<div class="pre"><span>Rp</span><input data-in="qtop" data-f="price" type="number" step="any" min="0" inputmode="decimal" value="${esc(quick.price)}"></div></label></div></div>
+    <div class="card"><div class="card-h">${ic('bowl')}<span class="grow">Bahan</span></div>
+      <div id="qitems">${quick.items.map(quickItemHtml).join('')}</div>
+      <button class="addb" data-act="qadd">${ic('plus')} Tambah Bahan</button>
+      <label style="margin-top:12px">Biaya tambahan <small>(packaging, topping, dll.)</small><div class="pre"><span>Rp</span><input data-in="qtop" data-f="extra" type="number" step="any" min="0" inputmode="decimal" value="${esc(quick.extra)}" placeholder="0"></div></label></div>
+    <div class="card"><div class="sum"><div class="l"><div class="t">${ic('chart')} Ringkasan HPP</div>
+      <div class="kv"><span>Total HPP</span><b id="q-tot" style="color:var(--p700)">Rp0</b></div>
+      <div class="kv"><span>Harga Jual</span><b id="q-price">Rp0</b></div>
+      <div class="fc" id="q-fc"><span>Food Cost</span><b>–</b></div></div>
+      <div class="rr"><div class="t">${ic('target')} Target Food Cost${infoBtn()}</div><div class="inl"><input data-in="qtop" data-f="target" type="number" step="any" min="1" max="100" inputmode="decimal" value="${esc(quick.target)}"><span>%</span></div>
+      <div class="sub" style="font-weight:600;margin:4px 0">Saran Harga Jual</div><div class="suggest" id="q-sug">Rp0</div></div></div></div>
+    <div class="btns"><button class="btn" data-act="qreset">${ic('refresh')} Reset</button><button class="btn primary" data-act="qcopy">${ic('copy')} Salin</button></div>
+    <p class="hint">${ic('info')}<span>Kalkulator cepat hanya untuk cek hitungan. Tidak memakai database produk dan tidak menyimpan apa pun.</span></p>
+    ${logged ? '' : `<a class="btn block" style="margin-top:10px" href="#/login">${ic('user')} Masuk ke akun</a>`}`,
+    { title: 'Kalkulator HPP Cepat', back: true, active: 'kalkulator', nav: logged ? true : false, noUser: true });
+  updateQuick();
+}
+function updateQuick() {
+  const c = quickCalc();
+  quick.items.forEach((it, i) => {
+    const sel = $('#qu' + i);
+    if (sel && sel.dataset.bu !== it.bu) { sel.dataset.bu = it.bu; it.uu = 'base'; sel.innerHTML = usedOptsHtml(it); }
+    const b = $('#qb' + i), r = c.rows[i];
+    if (b) b.textContent = r.up == null ? '' : `${rpu(r.up)} per ${r.base}` + (r.cost ? ` → biaya ${rp(r.cost)}` : '');
+  });
+  $('#q-tot').textContent = rp(c.total); $('#q-price').textContent = rp(c.price); $('#q-sug').textContent = rp(c.sug);
+  const fc = $('#q-fc');
+  fc.className = 'fc' + (c.fc == null ? ' none' : c.fc > c.target ? ' over' : '');
+  fc.innerHTML = `<span>Food Cost${infoBtn()}</span><b>${c.fc == null ? '–' : nf1.format(c.fc) + ' %'}</b>`;
+}
+IN.qf = t => { quick.items[+t.dataset.i][t.dataset.f] = t.value; updateQuick(); };
+IN.qtop = t => { quick[t.dataset.f] = t.value; updateQuick(); };
+ACT.qadd = () => {
+  quick.items.push(newQuickItem()); $('#qitems').innerHTML = quick.items.map(quickItemHtml).join(''); updateQuick();
+  const n = $$('#qitems .brow').pop(); if (n) $('[data-f=n]', n).focus();
+};
+ACT.qdel = t => {
+  quick.items.splice(+t.dataset.i, 1); if (!quick.items.length) quick.items.push(newQuickItem());
+  $('#qitems').innerHTML = quick.items.map(quickItemHtml).join(''); updateQuick();
+};
+ACT.qreset = async () => {
+  if (!(await confirmBox('Reset kalkulator?', 'Semua isian akan dikosongkan.', 'Reset', true))) return;
+  quick = newQuick(); viewQuick();
+};
+ACT.qcopy = async () => {
+  const c = quickCalc();
+  const lines = quick.items.map((it, i) => {
+    if (!(it.n || it.bq || it.bp || it.uq)) return '';
+    const u = (usedOpts(it.bu).find(o => o[0] === it.uu) || [0, ''])[1];
+    return `${i + 1}. ${it.n || 'Bahan'}: beli ${qtyf(num(it.bq) || 0)} ${it.bu ? UNITLABEL[it.bu] : ''} = ${rp(num(it.bp) || 0)}; dipakai ${qtyf(num(it.uq) || 0)} ${u} = ${rp(c.rows[i].cost)}`;
+  }).filter(Boolean);
+  const txt = [quick.name ? 'HPP ' + quick.name : 'HPP', ...lines, quick.extra ? `Biaya tambahan: ${rp(num(quick.extra) || 0)}` : '',
+    `Total HPP: ${rp(c.total)}`, c.price ? `Harga jual: ${rp(c.price)}` : '', c.fc == null ? '' : `Food cost: ${nf1.format(c.fc)}%`,
+    c.target ? `Saran harga jual (target ${c.target}%): ${rp(c.sug)}` : ''].filter(Boolean).join('\n');
+  try { await navigator.clipboard.writeText(txt); toast('Hasil hitungan disalin'); }
+  catch (e) { sheet(`<h3>Salin manual</h3><textarea rows="9" readonly>${esc(txt)}</textarea><button class="btn primary block" style="margin-top:10px" data-act="close">Tutup</button>`); }
 };
 
 /* ============ buku resep ============ */

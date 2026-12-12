@@ -217,7 +217,7 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
 .splash{min-height:100vh;display:grid;place-items:center;color:var(--p700);font-weight:700}
 
 /* ---------- sheet, toast ---------- */
-#sheet-root .bd{position:fixed;inset:0;background:rgba(58,20,36,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
+#sheet-root .sbd{position:fixed;inset:0;background:rgba(58,20,36,.45);z-index:50;display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:#fff;width:100%;max-width:640px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:8px 16px calc(18px + var(--sab));animation:up .18s ease-out}
 .sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line);margin:4px auto 12px}
 .sheet h3{font-size:18px;margin-bottom:10px;color:var(--p800)}
@@ -239,3 +239,14 @@ select{appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='htt
   body,#app{background:#fff}main{padding:0}.card{box-shadow:none;border:1px solid #ddd}
   .print-only{display:block;margin-bottom:10px;font-weight:700}
 }
+
+/* info, atau, kalkulator cepat */
+.info-btn{display:inline-grid;place-items:center;width:22px;height:22px;border:0;border-radius:50%;background:var(--p100);color:var(--p700);padding:0;margin-left:6px;vertical-align:middle;cursor:pointer}
+.info-btn .ic{width:15px;height:15px}
+.fc .info-btn{background:rgba(255,255,255,.7)}
+.or{display:flex;align-items:center;gap:10px;color:var(--mut);font-size:13px;margin:16px 0}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.qlbl{font-size:12px;font-weight:700;color:var(--p800);margin:10px 0 4px}
+.inl select{width:96px;flex:none;margin-top:6px}
+.fc b{white-space:nowrap}
+.fc>span{display:flex;align-items:center;flex-wrap:nowrap}

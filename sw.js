@@ -1,6 +1,6 @@
 // Service worker: tampilan bisa dibuka cepat dan tetap muncul saat offline.
 // Data resep/produk selalu diminta ke server (lintas-origin, tidak disentuh di sini).
-const CACHE = 'hpp-v1';
+const CACHE = 'hpp-v2';
 const ASSETS = ['./', 'index.html', 'style.css', 'app.js', 'config.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-512.png'];
 
 self.addEventListener('install', e => {
